@@ -4,7 +4,7 @@ La tarjeta de tareas («Segundo cerebro» en el código) no genera datos: pinta 
 no está en este repositorio. Sin ella, la tarjeta se queda en «Leyendo el Cerebro…» y el resto funciona igual. Se puede ocultar desde el
 menú o alimentarla con cualquier servidor que cumpla esto.
 
-## Leer: `GET http://127.0.0.1:8771/widget.json`
+## Leer: `GET /widget.json`, puerto 8771 del propio equipo
 ```jsonc
 {
   "version": 1,
@@ -21,7 +21,7 @@ menú o alimentarla con cualquier servidor que cumpla esto.
 ```
 Con otra `version`, el provider rechaza los datos y lo apunta en el log.
 
-## Escribir: `POST http://127.0.0.1:8771/evento`
+## Escribir: `POST /evento`, mismo puerto
 Con las cabeceras `Content-Type: application/json` y `X-Cerebro-Local: 1`:
 ```jsonc
 {"uuid": "…", "tipo": "cierro", "hora_movil": "ISO en UTC"}

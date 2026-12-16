@@ -30,7 +30,7 @@ flowchart LR
         B["Bluetooth<br/>propiedades PnP"]
         L["Receptor USB Logitech<br/>protocolo HID++ 2.0"]
         C["Conversaciones de<br/>Claude Code en disco"]
-        S["Segundo cerebro<br/>servidor en 127.0.0.1"]
+        S["Segundo cerebro<br/>otra app del mismo PC"]
     end
     subgraph P["Providers: un hilo cada uno"]
         P1["system_power<br/>system_stats"]
@@ -166,7 +166,7 @@ No hay servidor, cuenta ni base de datos que mantener. Depende de esto:
 | Python 3.13 en el sitio donde estaba | Al desinstalarlo o moverlo, la clave Run apunta a nada | No arranca, y sin ningún log | Repetir `scripts\inicio-windows.ps1` |
 | La carpeta del proyecto | Si se mueve, pasa lo mismo | No arranca | Lo mismo |
 | Formato de los `.jsonl` de Claude Code (no es un formato público) | Una actualización de Claude puede cambiarlo | Tarjetas de Claude a cero o vacías | Ajustar las expresiones `_RE_*` de `claude_usage.py` |
-| Servidor del Segundo cerebro en `127.0.0.1:8771` | Si está parado | Su tarjeta se queda con el último dato | Arrancar el Cerebro |
+| Servidor del Segundo cerebro | Si está parado | Su tarjeta se queda con el último dato | Arrancar el Cerebro |
 | Contrato del Cerebro, versión 1 | Si sube de versión | El log dice «contrato del Cerebro v2, espero v1» | Adaptar `from_contract()` |
 | `Progman` y las esquinas de Windows 11 | Una versión nueva de Windows | Tarjetas sin anclar o con esquinas rectas | Mirar `desktop.py` |
 
@@ -260,7 +260,7 @@ Las lecturas se compararon con G HUB, el programa de Logitech. Cuando sale del v
 
 Se leen en local y de cada respuesta solo se guardan en memoria su id, la hora, el modelo, los tokens y el proyecto; además, el título del chat y la
 descripción de los agentes. Nada sale del PC.
-La única conexión es a `127.0.0.1`, y el código rechaza cualquier otra dirección.
+La única conexión es con otra aplicación del mismo ordenador, y el código rechaza cualquier otra.
 </details>
 
 <details><summary><b>¿Qué cambiarías?</b></summary>

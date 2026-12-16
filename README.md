@@ -1,91 +1,86 @@
-# halo-desk
+<div align="center">
 
-**Widgets fijos en el escritorio de Windows 11, hechos con Python y la API de Windows, sin una sola librería de terceros.**
+<img src="docs/img/hero-en.png" alt="halo-desk: put your empty desktop to work. Cards with battery, system, Claude usage and the current task" width="860">
 
-Batería de ratón, teclado y cascos, estado del PC, uso de Claude Code y la tarea que tienes en marcha, siempre a la vista
-y sin ventanas que molesten. Todo se queda en el equipo.
+**English** · [Español](README.es.md)
 
-*Desktop widgets for Windows 11 built with plain Python and the Win32 API: Logitech battery over HID++ 2.0, Bluetooth battery over
-SetupAPI, system stats and local Claude Code usage. No third-party dependencies, no cloud. Built with AI assistance (see «Uso de IA»).*
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
+![No telemetry](https://img.shields.io/badge/telemetry-none-2ea44f)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-![Las tarjetas en marcha: se despliegan, se recolocan y cambian con el tema de Windows](docs/img/demo.gif)
+</div>
 
-Datos inventados, tarjetas reales. [Vídeo en MP4](docs/img/demo.mp4) · [Guía del código](docs/GUIA_CODIGO.md) · [Decisiones](docs/DECISIONES.md)
+## Why
 
-## Qué tiene de interesante
+The desktop is the biggest screen space I own, and it was doing nothing: a wallpaper and a few icons. My phone and my iPad already use that
+space to tell me things at a glance. My PC did not.
 
-| Problema | Solución | Dónde |
-|---|---|---|
-| Windows no sabe la batería de un ratón Logitech con receptor USB | Preguntárselo al ratón con su protocolo, HID++ 2.0, a la vez que G HUB y sin chocar con él | [`logitech_hidpp.py`](src/halo_desk/providers/logitech_hidpp.py), [`hid.py`](src/halo_desk/hid.py) |
-| Leer la batería Bluetooth con PowerShell tardaba más de 20 s | Llamar directamente a SetupAPI: 16 ms | [`bt_pnp.py`](src/halo_desk/providers/bt_pnp.py) |
-| Una ventana normal tapa, roba el foco y sale en la barra de tareas | Anclarla al escritorio como si fuera un icono más | [`desktop.py`](src/halo_desk/desktop.py) |
-| tkinter dibuja los arcos con escalones | Calcular el anillo píxel a píxel, con suavizado | [`ring.py`](src/halo_desk/ring.py) |
-| ¿Cuánto le queda al ratón? | Mínimos cuadrados sobre la descarga real | [`history.py`](src/halo_desk/history.py) |
-| Las conversaciones de Claude Code ocupan mucho | Lectura incremental: 16,3 s la primera vez y 0,03 s después | [`claude_usage.py`](src/halo_desk/providers/claude_usage.py) |
+So I set one rule: it has to **live on the desktop, like a folder does, not be one more window**. It never covers what you are doing, never steals
+the keyboard and never shows up in the taskbar. Minimize what you have open, and the answers are there.
 
-Medido en un portátil el 16-dic-2026, una sola vez: 50 MB de RAM y un 2 % de un núcleo durante 20 s.
+![The cards in motion: they expand, rearrange themselves and follow the Windows theme](docs/img/demo-en.gif)
 
-## Cómo funciona
+<sub>Real cards, made-up data. The interface is in Spanish for now; English is next. <a href="docs/img/demo-en.mp4">Watch as MP4</a>.</sub>
 
-Cada fuente de datos va en su hilo y deja lo que lee en una cola. La interfaz solo vacía la cola y repinta lo que ha cambiado, así que
-una fuente lenta o rota nunca congela las demás.
+## What it answers at a glance
 
-```mermaid
-flowchart LR
-    F["Fuentes<br/>Windows, Bluetooth, USB, ficheros"] --> P["Providers<br/>un hilo cada uno"]
-    P --> Q[["Cola"]]
-    Q --> A["App<br/>rejilla, historial, avisos"]
-    A --> T["Tarjetas<br/>repintan solo si algo cambia"]
-```
-
-Con más detalle: [docs/GUIA_CODIGO.md](docs/GUIA_CODIGO.md).
-
-| Oscuro, desplegado | Claro, con una tarea en marcha |
+| You wonder… | The card shows |
 |---|---|
-| ![Tarjetas desplegadas en tema oscuro](docs/img/demo-desplegado.png) | ![Tarjetas en tema claro](docs/img/demo-claro.png) |
+| Will my mouse last the afternoon? | Battery of the laptop, Bluetooth devices and **Logitech wireless gear, without G HUB** |
+| Why is this slow? | CPU, memory, disk and network |
+| How much Claude Code have I used? | Tokens in the 5-hour window, by model and by chat, and which chats are getting too long |
+| What was I doing, and what comes next? | The task in progress, with its timer, and your next event |
 
-## Probarlo
+Cards share one grid: same width, same gaps. Open one and the others make room. Light or dark follows Windows.
 
-Hace falta Windows 11 y Python 3.13. No hay nada que instalar.
+## Try it
+
+You need Windows 11 and [Python 3.13](https://www.python.org/downloads/). Nothing else to install.
 
 ```powershell
+git clone https://github.com/RicardoeeE/halo-desk-windows
+cd halo-desk-windows
 python scripts\demo.py
 ```
 
-Eso lo abre con datos inventados, sin tocar ninguna configuración. Se cierra con clic derecho → Cerrar halo-desk. Con los datos de tu equipo:
+That opens it with made-up data and leaves your settings alone. Right-click a card → **Cerrar halo-desk** to close it.
+With your own data:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\abrir.ps1
 ```
 
-Para que arranque con Windows: `powershell -ExecutionPolicy Bypass -File scripts\inicio-windows.ps1` (`-Desactivar` para quitarlo).
+To start it with Windows: right-click a card → **Iniciar con Windows**.
 
-La tarjeta de tareas necesita otra aplicación local que no está aquí; sin ella, el resto funciona igual. Se oculta desde el menú o se alimenta con
-[este contrato](docs/CONTRATO_WIDGET.md).
+## Private by design
 
-## Privacidad y permisos
-- No hay cuentas, nube ni telemetría. La única conexión es a `127.0.0.1`, y el código rechaza cualquier otra dirección.
-- No necesita administrador. Escribe solo en `%APPDATA%\halo-desk\` y, si activas el arranque, un valor en la clave Run.
-- A los dispositivos solo se les pregunta: no se cambia ninguna configuración.
-- De las conversaciones de Claude Code usa los contadores, los títulos y la descripción de los agentes, y no salen del equipo.
+- No account, no cloud, no telemetry, no administrator rights.
+- It only asks your devices for their battery. It never changes their settings.
+- It reads Claude Code's local files for token counts, titles and agent descriptions. None of it leaves your computer.
+- The task card gets its data from a separate app of mine on the same computer, which is not in this repo. Without it, hide that card from
+  the menu; the rest works. To feed it yourself, see the [data format](docs/CONTRATO_WIDGET.md) (Spanish).
 
-## Uso de IA
+## Under the hood
 
-Este proyecto está hecho con **Claude Code** (Anthropic), y conviene saber quién hizo qué:
+Plain Python and the Windows API, with no third-party packages. Each data source runs on its own thread, so a sleeping mouse never freezes the
+rest. It used 50 MB of memory and about 2 % of one core when I measured it, once, on my laptop.
 
-| | Ricardo | Claude Code |
-|---|---|---|
-| Idea, requisitos y reglas del proyecto | ✔ | |
-| Elegir entre alternativas y maquetas | ✔ | Las propuso |
-| Código y documentación | Revisión del resultado en uso | Escribió la mayor parte |
-| Pruebas con aparatos reales | ✔ | Pruebas de cada pieza en terminal |
+Curious about how it asks a Logitech mouse for its battery, or how a window becomes part of the desktop? Read the
+[code guide](docs/GUIA_CODIGO.md) and the [design decisions](docs/DECISIONES.md) (both in Spanish).
 
-**Cómo se comprobó:** las lecturas de los Logitech se compararon con G HUB, el arranque automático con un reinicio y el resto usándolo en un portátil.
-**Lo que no hay:** pruebas automáticas ni revisión por otra persona.
+## Built with AI, and how
 
-## Límites conocidos
-- Probado en un solo equipo, con Windows 11.
-- El formato de las conversaciones de Claude Code no es público y puede cambiar.
+I had the idea, set the rules, chose between mock-ups and tested it with my own devices. **Claude Code wrote most of the code and the docs.**
+Logitech readings were checked against G HUB, and start-up with a real reboot. There are no automated tests yet, and nobody else has reviewed it.
 
-## Licencia
-[MIT](LICENSE). Proyecto independiente, sin relación con Logitech, Microsoft ni Anthropic.
+## Known limits
+
+- Tested on a single Windows 11 laptop. If something looks wrong on yours, [open an issue](https://github.com/RicardoeeE/halo-desk-windows/issues).
+- The interface is only in Spanish for now, and there is no installer yet.
+- Claude Code's file format is not public and may change.
+
+## License
+
+[MIT](LICENSE). Independent project, not affiliated with Logitech, Microsoft or Anthropic.

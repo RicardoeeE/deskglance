@@ -48,7 +48,7 @@ remiten los comentarios del código.
 - **Por qué:** con el límite de carga al 80 %, el equipo está enchufado y no carga. Tratarlo igual daba un dato falso.
 
 ## ADR-0010 a 0013 · La tarjeta de tareas
-- **De dónde sale el dato:** de otra aplicación local, por `127.0.0.1`. El código rechaza cualquier otra dirección. Formato en
+- **De dónde sale el dato:** de otra aplicación del mismo ordenador. El código rechaza cualquier otra. Formato en
   [CONTRATO_WIDGET.md](CONTRATO_WIDGET.md).
 - **Un solo escritor:** la tarjeta pide empezar o parar un bloque, pero quien lo guarda es siempre el servidor.
 - **Dos toques** para cada acción, porque un clic suelto en el escritorio es fácil de hacer sin querer.
