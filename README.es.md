@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/hero-es.png" alt="halo-desk: dale uso al espacio libre del escritorio. Tarjetas de batería, sistema, uso de Claude y tarea en marcha" width="860">
+<img src="docs/img/hero-es.png" alt="DeskGlance: dale uso al espacio libre del escritorio. Tarjetas de batería, sistema, uso de Claude y tarea en marcha" width="860">
 
 [English](README.md) · **Español**
 
@@ -37,22 +37,22 @@ Todas comparten una rejilla: mismo ancho y misma separación. Abres una y las de
 
 ## Pruébalo
 
-Hace falta Windows 11 y [Python 3.13](https://www.python.org/downloads/). No hay nada más que instalar.
+1. Descarga **DeskGlance.exe** de la [última beta](https://github.com/RicardoeeE/deskglance/releases) (Windows 11, no hay nada que instalar).
+2. Ábrelo y minimiza las ventanas: las tarjetas están en el escritorio, arriba a la derecha.
+3. Clic derecho en cualquier tarjeta para lo demás: moverlas, ocultar las que no quieras, **Iniciar con Windows**, idioma y cerrar.
+
+> El fichero no está firmado, así que Windows puede avisar de que el editor es desconocido. Cada descarga la fabrica GitHub a partir de este código, y su
+> SHA-256 está en las notas de la versión. Si prefieres no fiarte, ejecútalo desde el código.
+
+**Desde el código**, con [Python 3.13](https://www.python.org/downloads/) y sin instalar ningún paquete:
 
 ```powershell
-git clone https://github.com/RicardoeeE/halo-desk-windows
-cd halo-desk-windows
+git clone https://github.com/RicardoeeE/deskglance
+cd deskglance
 python scripts\demo.py
 ```
 
-Eso lo abre con datos inventados y no toca tu configuración. Para cerrarlo, clic derecho en una tarjeta → **Cerrar halo-desk**.
-Con tus datos:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\abrir.ps1
-```
-
-Para que arranque con Windows: clic derecho en una tarjeta → **Iniciar con Windows**.
+Eso lo abre con datos inventados y no toca tu configuración. Con tus datos: `pythonw scripts\deskglance.pyw`.
 
 ## Privado por diseño
 
@@ -73,13 +73,13 @@ medida que hice, en mi portátil, usó 50 MB de memoria y un 2 % de un núcleo.
 ## Hecho con IA, y cómo
 
 Puse la idea y las reglas, elegí entre maquetas y lo probé con mis aparatos. **Claude Code escribió la mayor parte del código y de la documentación.**
-Las lecturas de los Logitech se compararon con G HUB, y el arranque, con un reinicio de verdad. Todavía no hay pruebas automáticas ni lo ha
-revisado nadie más.
+Las lecturas de los Logitech se compararon con G HUB, y el arranque, con un reinicio de verdad. Las pruebas automáticas
+cubren los cálculos, el protocolo de Logitech y las traducciones. Todavía no lo ha revisado nadie más.
 
 ## Límites conocidos
 
-- Probado en un solo portátil con Windows 11. Si en el tuyo algo se ve mal, [abre un aviso](https://github.com/RicardoeeE/halo-desk-windows/issues).
-- La interfaz está solo en español y todavía no hay instalador.
+- Probado en un solo portátil con Windows 11. Si en el tuyo algo se ve mal, [abre un aviso](https://github.com/RicardoeeE/deskglance/issues).
+- Es una beta: tendrá fallos. Solo en español e inglés.
 - El formato de los ficheros de Claude Code no es público y puede cambiar.
 
 ## Licencia

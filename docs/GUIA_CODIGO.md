@@ -1,4 +1,4 @@
-# Guía del código de halo-desk
+# Guía del código de DeskGlance
 
 Para entender el proyecto y mantenerlo. Escrita el 2026-12-16.
 El porqué de cada decisión está en [DECISIONES.md](DECISIONES.md).
@@ -15,10 +15,10 @@ El porqué de cada decisión está en [DECISIONES.md](DECISIONES.md).
 
 ## 1. La idea en un minuto
 
-halo-desk tiene dos mitades que casi no se conocen:
+DeskGlance tiene dos mitades que casi no se conocen:
 
-- **Providers** (`src/halo_desk/providers/`): consiguen datos. No saben nada de ventanas.
-- **Tarjetas** (`src/halo_desk/ui/`): dibujan. No saben de dónde sale el dato.
+- **Providers** (`src/deskglance/providers/`): consiguen datos. No saben nada de ventanas.
+- **Tarjetas** (`src/deskglance/ui/`): dibujan. No saben de dónde sale el dato.
 
 En medio está `app.py`, que recoge lo que traen unos y avisa a las otras. Lo que viaja entre ellos son dos fichas
 sencillas definidas en `model.py`: `DeviceBattery` (una batería) y `ProviderResult` (lo que devuelve un provider).
@@ -131,8 +131,8 @@ En ese mismo repaso de 3 s, si alguien la minimiza o el Explorador se reinicia, 
 
 ```mermaid
 flowchart TD
-    I["Inicias sesión en Windows"] --> R["La clave Run del registro lanza<br/>pythonw scripts/halo-desk.pyw"]
-    R --> M{"¿Ya hay un<br/>halo-desk abierto?"}
+    I["Inicias sesión en Windows"] --> R["La clave Run del registro lanza<br/>pythonw scripts/deskglance.pyw"]
+    R --> M{"¿Ya hay un<br/>DeskGlance abierto?"}
     M -- sí --> X["Este sale sin hacer nada"]
     M -- no --> K["Lee config.json: colocación, tarjetas ocultas"]
     K --> V["Crea las tarjetas y las ancla al escritorio"]
@@ -171,8 +171,8 @@ No hay servidor, cuenta ni base de datos que mantener. Depende de esto:
 | `Progman` y las esquinas de Windows 11 | Una versión nueva de Windows | Tarjetas sin anclar o con esquinas rectas | Mirar `desktop.py` |
 
 **Si algo falla, en este orden:**
-1. Mirar `%APPDATA%\halo-desk\halo-desk.log` y, si ni arranca, `arranque-error.log`.
-2. Probar solo la pieza que falla, sin ventanas: `cd src` y `python -m halo_desk.providers.logitech_hidpp --detalle`
+1. Mirar `%APPDATA%\deskglance\deskglance.log` y, si ni arranca, `arranque-error.log`.
+2. Probar solo la pieza que falla, sin ventanas: `cd src` y `python -m deskglance.providers.logitech_hidpp --detalle`
    (o `bt_pnp --nodos`, `system_stats`, `claude_usage`, `cerebro`).
 3. Si la pieza va bien sola, el problema está en la tarjeta. Comprobarlo con `python scripts\demo.py`.
 
@@ -201,7 +201,8 @@ propuso las soluciones técnicas.
 **Método:** leer la fuente por separado en la terminal, conectarla a la tarjeta, usarla de verdad, apuntar la decisión en un ADR y el
 comportamiento en su spec.
 
-**Lo que falta:** no hay pruebas automáticas. Es lo primero que señalaría alguien que revise el proyecto.
+**Pruebas:** `python -m unittest discover tests` comprueba los cálculos, el protocolo de Logitech con un receptor simulado, la lectura de
+conversaciones y las traducciones. Las tarjetas y los dispositivos reales se prueban a mano.
 
 ## 7. Cómo añadir algo
 
@@ -222,7 +223,7 @@ class MiProvider:
 1. Añadirlo a `make_providers()` en `app.py`.
 2. Crear su tarjeta heredando de `Card`, con `view_key()` (lo que, si cambia, obliga a repintar) y `draw()`.
 3. Registrarla en `App.__init__`, `ORDER` y `CARD_LABELS`.
-4. Apuntar la decisión y añadir datos inventados a `scripts/demo.py`.
+4. Apuntar la decisión y añadir datos inventados a `src/deskglance/demo.py`.
 
 ## 8. Preguntas de diseño
 
@@ -265,8 +266,7 @@ La única conexión es con otra aplicación del mismo ordenador, y el código re
 
 <details><summary><b>¿Qué cambiarías?</b></summary>
 
-Añadir pruebas, empezando por lo que no necesita hardware: la estimación de `history.py`, `from_contract()` y la rejilla. Y separar
-de `app.py` el cálculo de la rejilla para poder probarlo solo.
+Separar de `app.py` el cálculo de la rejilla, para poder probarlo solo: hoy es lo más enrevesado que no tiene pruebas.
 </details>
 
 ## 9. En qué orden leer el código
@@ -281,5 +281,5 @@ Unas 2 horas `[criterio]`. Cada fichero empieza explicando qué hace.
 6. `desktop.py`: los trucos con las ventanas.
 7. `providers/logitech_hidpp.py` y `hid.py`: lo más difícil. Al final.
 
-**Para comprobar que lo entiendes:** ejecuta la demo, cambia en `scripts/demo.py` el 34 % del ratón por 15 y predice antes de mirar el
+**Para comprobar que lo entiendes:** ejecuta la demo, cambia en `src/deskglance/demo.py` el 34 % del ratón por 15 y predice antes de mirar el
 color del anillo. Después busca en qué función se decide.

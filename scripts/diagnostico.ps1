@@ -1,4 +1,4 @@
-﻿# Diagnóstico de halo-desk: qué dispositivos exponen batería y cómo.
+﻿# Diagnóstico de deskglance: qué dispositivos exponen batería y cómo.
 # Uso:  powershell -ExecutionPolicy Bypass -File scripts\diagnostico.ps1 | Tee-Object docs\diagnostico.txt
 
 $key = '{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2'

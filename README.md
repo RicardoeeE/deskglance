@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/hero-en.png" alt="halo-desk: put your empty desktop to work. Cards with battery, system, Claude usage and the current task" width="860">
+<img src="docs/img/hero-en.png" alt="DeskGlance: put your empty desktop to work. Cards with battery, system, Claude usage and the current task" width="860">
 
 **English** · [Español](README.es.md)
 
@@ -22,7 +22,7 @@ the keyboard and never shows up in the taskbar. Minimize what you have open, and
 
 ![The cards in motion: they expand, rearrange themselves and follow the Windows theme](docs/img/demo-en.gif)
 
-<sub>Real cards, made-up data. The interface is in Spanish for now; English is next. <a href="docs/img/demo-en.mp4">Watch as MP4</a>.</sub>
+<sub>Real cards, made-up data. <a href="docs/img/demo-en.mp4">Watch as MP4</a>.</sub>
 
 ## What it answers at a glance
 
@@ -37,22 +37,22 @@ Cards share one grid: same width, same gaps. Open one and the others make room. 
 
 ## Try it
 
-You need Windows 11 and [Python 3.13](https://www.python.org/downloads/). Nothing else to install.
+1. Download **DeskGlance.exe** from the [latest beta](https://github.com/RicardoeeE/deskglance/releases) (Windows 11, nothing to install).
+2. Open it and minimize your windows: the cards are on the desktop, top right.
+3. Right-click any card for everything else: move them, hide the ones you don't want, **Start with Windows**, language, quit.
+
+> The file is not signed, so Windows may say it comes from an unknown publisher. Each download is built by GitHub from this code, and its SHA-256
+> is in the release notes. If you would rather not trust it, run it from source.
+
+**From source**, with [Python 3.13](https://www.python.org/downloads/) and no packages to install:
 
 ```powershell
-git clone https://github.com/RicardoeeE/halo-desk-windows
-cd halo-desk-windows
+git clone https://github.com/RicardoeeE/deskglance
+cd deskglance
 python scripts\demo.py
 ```
 
-That opens it with made-up data and leaves your settings alone. Right-click a card → **Cerrar halo-desk** to close it.
-With your own data:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\abrir.ps1
-```
-
-To start it with Windows: right-click a card → **Iniciar con Windows**.
+That opens it with made-up data and leaves your settings alone. For your own data, run `pythonw scripts\deskglance.pyw`.
 
 ## Private by design
 
@@ -73,12 +73,13 @@ Curious about how it asks a Logitech mouse for its battery, or how a window beco
 ## Built with AI, and how
 
 I had the idea, set the rules, chose between mock-ups and tested it with my own devices. **Claude Code wrote most of the code and the docs.**
-Logitech readings were checked against G HUB, and start-up with a real reboot. There are no automated tests yet, and nobody else has reviewed it.
+Logitech readings were checked against G HUB, and start-up with a real reboot. Automated tests cover the maths, the Logitech protocol and the
+translations. Nobody else has reviewed it yet.
 
 ## Known limits
 
-- Tested on a single Windows 11 laptop. If something looks wrong on yours, [open an issue](https://github.com/RicardoeeE/halo-desk-windows/issues).
-- The interface is only in Spanish for now, and there is no installer yet.
+- Tested on a single Windows 11 laptop. If something looks wrong on yours, [open an issue](https://github.com/RicardoeeE/deskglance/issues).
+- It is a beta: expect rough edges. English and Spanish only.
 - Claude Code's file format is not public and may change.
 
 ## License

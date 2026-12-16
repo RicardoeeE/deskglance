@@ -6,7 +6,7 @@
 Le pide a Windows la imagen de cada tarjeta por separado (PrintWindow) y las coloca sobre un fondo liso en la
 posición que les ha dado la rejilla. Así nunca sale el escritorio ni las ventanas de quien graba.
 
-Herramienta de documentación: necesita Pillow. halo-desk no la usa ni la necesita (ADR-0002).
+Herramienta de documentación: necesita Pillow. deskglance no la usa ni la necesita (ADR-0002).
 """
 from __future__ import annotations
 
@@ -19,8 +19,10 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageGrab
 
-import demo
-from demo import app_mod
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from deskglance import demo  # noqa: E402
+from deskglance.demo import app_mod  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "img"
 FPS = 10
@@ -36,7 +38,7 @@ CAPTIONS = {  # clave: (inglés, español)
     "start": ("Start a task: two taps, so it never happens by accident",
               "Empezar una tarea: dos toques, para no hacerlo sin querer"),
     "theme": ("Light or dark, it follows Windows", "Claro u oscuro, sigue a Windows"),
-    "end": ("halo-desk · put your empty desktop to work", "halo-desk · dale uso al espacio libre del escritorio"),
+    "end": ("DeskGlance · put your empty desktop to work", "DeskGlance · dale uso al espacio libre del escritorio"),
 }
 HERO = {
     "en": (["Put your empty", "desktop to work"], ["Battery, system, Claude usage and what", "you are doing, where the wallpaper was."]),
@@ -89,9 +91,18 @@ class Recorder:
 
 
 def main() -> None:
+    """Una grabación por idioma, cada una en su proceso: la interfaz sale entera en ese idioma."""
+    if "--solo" in sys.argv:
+        record(sys.argv[sys.argv.index("--solo") + 1])
+        return
+    for lang in LANGS:
+        subprocess.run([sys.executable, __file__, *sys.argv[1:2], "--solo", lang], check=True)
+
+
+def record(lang: str) -> None:
     app_mod.ctypes.windll.shcore.SetProcessDpiAwareness(2)
     app_mod.theme.current = lambda: app_mod.theme.DARK
-    app = demo.make_app()
+    app = demo.make_app(lang)
     rec = Recorder(app)
     claude, chats, cerebro = app.cards["claude"], app.cards["claude_chats"], app.cards["cerebro"]
 
@@ -116,7 +127,8 @@ def main() -> None:
             card.retheme()
 
     def shot(name):
-        rec.grab().crop((0, 0, rec.x1 - rec.x0, rec.y1 - rec.y0)).save(OUT / name, optimize=True)
+        if lang == "es":  # las capturas sueltas son para la documentación, que está en español
+            rec.grab().crop((0, 0, rec.x1 - rec.x0, rec.y1 - rec.y0)).save(OUT / name, optimize=True)
 
     def later():
         """Para la portada: la misma tarea, 42 minutos después."""
@@ -139,15 +151,14 @@ def main() -> None:
         (21.5, lambda: shot("demo-claro.png")),
         (23.0, lambda: palette(app_mod.theme.DARK, "end")),
         (25.5, later),
-        (27.0, lambda: hero(app)),
+        (27.0, lambda: hero(app, lang)),
         (28.5, app.destroy),
     ]
     for at, fn in steps:
         app.after(int(at * 1000), fn)
     app.mainloop()
-    for i, lang in enumerate(LANGS):
-        save([captioned(*f, i) for f in rec.frames], f"demo-{lang}")
-    print(f"{len(rec.frames)} fotogramas")
+    save([captioned(*f, LANGS.index(lang)) for f in rec.frames], f"demo-{lang}")
+    print(f"{lang}: {len(rec.frames)} fotogramas")
 
 
 def captioned(img: Image.Image, light: bool, key: str, lang: int) -> Image.Image:
@@ -157,7 +168,7 @@ def captioned(img: Image.Image, light: bool, key: str, lang: int) -> Image.Image
     return img
 
 
-def hero(app) -> None:
+def hero(app, only: str) -> None:
     """Portada de 1280x640 (la medida que pide GitHub para redes): el escritorio a la izquierda, libre; las tarjetas, a la derecha."""
     w, h = 1280, 640
     shots = {k: ImageGrab.grab(window=c.hwnd()).convert("RGB") for k, c in app.cards.items()}
@@ -182,12 +193,12 @@ def hero(app) -> None:
     base.paste((4, 8, 18), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
     for k, x, y in place:
         base.paste(shots[k], (x, y), rounded(shots[k].size, 9))
-    for lang, (title, sub) in HERO.items():
+    for lang, (title, sub) in [(only, HERO[only])]:
         img = base.copy()
         d = ImageDraw.Draw(img)
         big, mid, small = (ImageFont.truetype(f, n) for f, n in (("seguisb.ttf", 54), ("segoeui.ttf", 21), ("seguisb.ttf", 23)))
         y = 320 - (34 + 28 + 64 * len(title) + 22 + 30 * len(sub)) // 2
-        d.text((56, y), "halo-desk", font=small, fill=(184, 216, 107))
+        d.text((56, y), "DeskGlance", font=small, fill=(184, 216, 107))
         y += 62
         for line in title:
             d.text((54, y), line, font=big, fill=(255, 255, 255))
@@ -201,7 +212,7 @@ def hero(app) -> None:
 
 def save(frames: list[Image.Image], name: str) -> None:
     w, h = frames[0].size
-    if len(sys.argv) > 1:
+    if sys.argv[1] != "--solo":
         ff = subprocess.Popen([sys.argv[1], "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                                "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
                                "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
