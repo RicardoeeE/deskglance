@@ -1,0 +1,37 @@
+name: My device works / doesn't work · Mi aparato funciona / no funciona
+description: Tell me what DeskGlance shows on your PC. Dime qué enseña DeskGlance en tu PC.
+title: "[device] "
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device · Aparato
+      description: Brand and model. Marca y modelo.
+      placeholder: Logitech G305
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection · Conexión
+      options:
+        - USB receiver · Receptor USB
+        - Bluetooth
+        - Other · Otra
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does its battery show up? · ¿Sale su batería?
+      options:
+        - Yes, and it looks right · Sí, y parece correcta
+        - Yes, but it looks wrong · Sí, pero parece incorrecta
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else · Algo más
+      description: A screenshot helps. Check it shows nothing private. Una captura ayuda; revisa que no salga nada privado.

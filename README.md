@@ -2,6 +2,10 @@
 
 <img src="docs/img/hero-en.png" alt="DeskGlance: put your empty desktop to work. Cards with battery, system, Claude usage and the current task" width="860">
 
+### [Download for Windows 11](https://github.com/RicardoeeE/deskglance/releases)
+
+Free beta · nothing to install · your data stays on your PC
+
 **English** · [Español](README.es.md)
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
@@ -78,7 +82,7 @@ translations. Nobody else has reviewed it yet.
 
 ## Known limits
 
-- Tested on a single Windows 11 laptop. If something looks wrong on yours, [open an issue](https://github.com/RicardoeeE/deskglance/issues).
+- Tested on a single Windows 11 laptop. If something looks wrong on yours, [tell me](https://github.com/RicardoeeE/deskglance/issues/new?template=device.yml): it takes a minute.
 - It is a beta: expect rough edges. English and Spanish only.
 - Claude Code's file format is not public and may change.
 

@@ -2,6 +2,10 @@
 
 <img src="docs/img/hero-es.png" alt="DeskGlance: dale uso al espacio libre del escritorio. Tarjetas de batería, sistema, uso de Claude y tarea en marcha" width="860">
 
+### [Descargar para Windows 11](https://github.com/RicardoeeE/deskglance/releases)
+
+Beta gratis · sin instalación · tus datos no salen del PC
+
 [English](README.md) · **Español**
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
@@ -78,7 +82,7 @@ cubren los cálculos, el protocolo de Logitech y las traducciones. Todavía no l
 
 ## Límites conocidos
 
-- Probado en un solo portátil con Windows 11. Si en el tuyo algo se ve mal, [abre un aviso](https://github.com/RicardoeeE/deskglance/issues).
+- Probado en un solo portátil con Windows 11. Si en el tuyo algo se ve mal, [abre un aviso](https://github.com/RicardoeeE/deskglance/issues/new?template=device.yml).
 - Es una beta: tendrá fallos. Solo en español e inglés.
 - El formato de los ficheros de Claude Code no es público y puede cambiar.
 
