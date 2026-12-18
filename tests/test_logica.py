@@ -1,4 +1,5 @@
 """Lo que se puede comprobar sin hardware ni ventanas: cálculos, protocolo y traducción de datos."""
+import time
 import json
 import tempfile
 import unittest
@@ -127,6 +128,36 @@ class ClaudeUsage(unittest.TestCase):
             with chat.open("a", encoding="utf-8") as f:
                 f.write(line("msg_2", 50) + '{"type":"assistant","a medias')
             self.assertEqual(p.poll().metrics["window"]["tokens"], 150)
+
+    def test_real_reset_from_the_app_wins(self):
+        # Al llegar al límite, la app apunta la hora real de reinicio: manda sobre la estimación local.
+        reset = time.time() + 3600
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as app:
+            f = Path(app) / "cuenta" / "carpeta" / "local_x.json"
+            f.parent.mkdir(parents=True)
+            f.write_text('{"planLimit":{"limit":"five_hour","resetsAt":%d}}' % (reset * 1000), encoding="utf-8")
+            w = claude_usage.ClaudeUsageProvider(Path(d), app_dirs=[Path(app)]).poll().metrics["window"]
+            self.assertAlmostEqual(w["end"], reset, delta=1)
+            self.assertAlmostEqual(w["start"], reset - 5 * 3600, delta=1)
+            self.assertTrue(w["limit"])
+            # Un límite semanal no cambia la ventana.
+            f.write_text('{"planLimit":{"limit":"seven_day","resetsAt":%d}}' % (reset * 1000), encoding="utf-8")
+            self.assertIsNone(claude_usage.ClaudeUsageProvider(Path(d), app_dirs=[Path(app)]).poll().metrics["window"])
+
+    def test_after_a_known_reset_the_next_window_starts_there(self):
+        now = time.time()
+        reset = int(now) - 1800  # se reinició hace media hora; hay mensajes de antes y de después
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as app:
+            f = Path(app) / "cuenta" / "carpeta" / "local_x.json"
+            f.parent.mkdir(parents=True)
+            f.write_text('{"planLimit":{"limit":"five_hour","resetsAt":%d}}' % (reset * 1000), encoding="utf-8")
+            p = claude_usage.ClaudeUsageProvider(Path(d), app_dirs=[Path(app)])
+            p._msgs = {b"a": (reset - 3600, "Opus", "p", 500, "c", "Chats", ""),
+                       b"b": (now - 600, "Opus", "p", 70, "c", "Chats", "")}
+            w = p._metrics(now)["window"]
+            self.assertGreaterEqual(w["start"], reset)
+            self.assertEqual(w["tokens"], 70)
+            self.assertFalse(w["limit"])
 
     def test_no_conversations(self):
         with tempfile.TemporaryDirectory() as d:

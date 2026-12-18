@@ -67,7 +67,7 @@ class ClaudeCard(Card):
             now = time.time()
             done = max(0, min(100, round(100 * (now - win["start"]) / (win["end"] - win["start"]))))
             img = ring_image(self, ring, thick, done, pal.purple, pal.track, pal.card)
-            center, under = _hm(win["end"]), t("reinicio")
+            center, under = _hm(win["end"]), t("límite: reinicio") if win.get("limit") else t("reinicio")
             big = [(format_tokens(win["tokens"]), t("tokens gastados desde las {hm}", hm=_hm(win["start"]))),
                    (str(win["messages"]), t("respuestas de Claude"))]
         else:

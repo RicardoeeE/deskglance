@@ -15,7 +15,9 @@ Qué se cuenta
   mismo `message.id`: se cuenta una vez (la última, que lleva el `usage` final).
 - **Ventana de 5 h:** la sesión de uso del plan empieza con el primer mensaje (redondeado hacia abajo a la
   hora en punto) y dura 5 h; el primer mensaje después de que acabe abre otra. Es la misma regla que usan
-  las herramientas tipo ccusage. El % del límite del plan NO está en local: no se inventa.
+  las herramientas tipo ccusage. Es una estimación: lo gastado fuera del portátil (claude.ai, el móvil, la
+  nube) no se ve. Cuando se llega al límite, la app apunta la hora real de reinicio y se usa esa
+  (`_plan_reset`). El % del límite del plan NO está en local: no se inventa.
 
 Chats
 -----
@@ -86,6 +88,15 @@ _RE_USAGE = {k: re.compile(rb'"' + k.encode() + rb'":(\d+)')
 
 def projects_dir() -> Path:
     return Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / "projects"
+
+
+_RE_PLAN = re.compile(rb'"planLimit":\{"limit":"(\w+)","resetsAt":(\d+)\}')
+
+
+def app_sessions_dirs() -> list[Path]:
+    """Carpetas donde la app de Claude guarda los datos de cada chat de la pestaña Code."""
+    base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "Claude-Data"
+    return sorted(base.glob("*/claude-code-sessions")) if base.is_dir() else []
 
 
 def model_family(model: str) -> str:
@@ -170,8 +181,12 @@ class ClaudeUsageProvider:
     name = "claude_usage"
     interval_s = 30.0
 
-    def __init__(self, root: Path | None = None) -> None:
+    def __init__(self, root: Path | None = None, app_dirs: list[Path] | None = None) -> None:
         self.root = root or projects_dir()
+        # Con una carpeta de prueba no se mira la app real, salvo que se indique.
+        self.app_dirs = app_dirs if app_dirs is not None else ([] if root else app_sessions_dirs())
+        self._plan_seen: dict[Path, tuple[float, tuple[str, float] | None]] = {}
+        self._last_plan_window: tuple[float, float] | None = None
         self._files: dict[Path, _FileState] = {}
         # id de mensaje -> (epoch, familia, proyecto, tokens, chat, origen, etiqueta del subagente).
         # Un dict deduplica sin esfuerzo.
@@ -286,12 +301,47 @@ class ClaudeUsageProvider:
         self._msgs = {k: v for k, v in self._msgs.items() if v[0] >= cutoff}
 
     # --- cálculo -------------------------------------------------------------------------------
+    def _plan_reset(self, now: float) -> float | None:
+        """Hora real de reinicio de la ventana de 5 h, si la app de Claude la ha apuntado.
+
+        Al llegar al límite, la app guarda en el fichero de ese chat `"planLimit":{"limit":"five_hour",
+        "resetsAt":<ms>}`. Es la única fuente local de la hora real: lo gastado en claude.ai, el móvil o la
+        nube no deja rastro en el portátil, y sin ella la ventana se estima con lo que se ve aquí.
+        Devuelve el último reinicio conocido, aunque ya haya pasado: la ventana siguiente no puede empezar
+        antes. Solo se leen los ficheros cambiados en las últimas 10 h, y cada uno una vez por cambio.
+        """
+        best = None
+        for d in self.app_dirs:
+            for f in d.glob("*/*/local_*.json"):
+                try:
+                    mtime = f.stat().st_mtime
+                    if now - mtime > 2 * WINDOW_S:
+                        continue
+                    seen = self._plan_seen.get(f)
+                    if not seen or seen[0] != mtime:
+                        hits = [(k.decode(), int(ms) / 1000) for k, ms in _RE_PLAN.findall(f.read_bytes())]
+                        seen = (mtime, hits[-1] if hits else None)
+                        self._plan_seen[f] = seen
+                except OSError as e:
+                    log.debug("no puedo leer %s: %s", f, e)
+                    continue
+                if seen[1] and seen[1][0] == "five_hour" and now - 2 * WINDOW_S < seen[1][1] <= now + WINDOW_S:
+                    best = max(best or 0.0, seen[1][1])
+        self._plan_seen = {f: v for f, v in self._plan_seen.items() if now - v[0] <= 2 * WINDOW_S}
+        return best
+
     def _window(self, now: float) -> tuple[float, float] | None:
         """(inicio, fin) de la ventana de 5 h activa, o None si no hay ninguna abierta."""
+        reset = self._plan_reset(now)
+        self._last_plan_window = (reset - WINDOW_S, reset) if reset and reset > now else None
+        if self._last_plan_window:
+            return self._last_plan_window
         start = last = None
         for ts in sorted(v[0] for v in self._msgs.values()):
+            if reset and ts < reset:
+                continue  # eso era de la ventana que ya se reinició
             if start is None or ts - start >= WINDOW_S or ts - last >= WINDOW_S:
-                start = ts - ts % 3600  # a la hora en punto
+                start = max(ts - ts % 3600, reset or 0.0)  # a la hora en punto, nunca antes del reinicio
             last = ts
         if start is None or now - start >= WINDOW_S:
             return None
@@ -316,6 +366,8 @@ class ClaudeUsageProvider:
                     agents[(v[6], v[1], v[5])] += v[3]
             m["window"] = {
                 "start": win[0], "end": win[1], "messages": len(inside),
+                # Hora de reinicio dada por la app al llegar al límite (exacta), no estimada.
+                "limit": win == self._last_plan_window,
                 "tokens": sum(v[3] for v in inside),
                 "models": sorted(fams.items(), key=lambda kv: -kv[1]),
                 "origins": sorted(origins.items(), key=lambda kv: -kv[1]),

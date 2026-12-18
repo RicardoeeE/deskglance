@@ -82,6 +82,7 @@ EN = {
     "Leyendo conversaciones…": "Reading conversations…",
     "ventana de 5 h del plan": "5-hour plan window",
     "reinicio": "resets",
+    "límite: reinicio": "limit: resets",
     "sin ventana": "no window",
     "tokens gastados desde las {hm}": "tokens used since {hm}",
     "respuestas de Claude": "replies from Claude",
